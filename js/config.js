@@ -6,8 +6,8 @@
 window.APP_CONFIG = {
   APP_NAME: 'PastureFresh Dairy',
   TAGLINE: 'Farm-fresh morning milk & dairy, delivered by 7 AM',
-  USE_MOCK_DATA: true,
-  API_URL: 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec',
+  USE_MOCK_DATA: false,
+  API_URL: 'https://script.google.com/macros/s/AKfycbyCfcBJV0TgIJHj9GOd0mo3hZO4GfxAelH55GKFSwby-h1m8f2u2U_bhbQlTf6uMcgJgw/exec',
 
   // Currency & formatting
   CURRENCY: '₹',
