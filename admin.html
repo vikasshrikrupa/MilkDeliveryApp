@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1E6F4A" />
+  <title>PastureFresh — Admin Dashboard</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="brand-block" style="padding:6px 8px 14px;border-bottom:1px solid var(--border);margin-bottom:8px;">
+        <div class="brand-row">
+          <div class="brand-logo">🥛</div>
+          <div>
+            <div class="topbar-title">PastureFresh</div>
+            <div class="xs muted">Admin Back-Office</div>
+          </div>
+        </div>
+        <span id="demo-badge" class="demo-pill hidden" style="margin-top:10px;">DEMO MODE</span>
+      </div>
+
+      <button type="button" class="admin-nav-btn active" data-panel="dispatch">📦 Morning Dispatch</button>
+      <button type="button" class="admin-nav-btn" data-panel="catalog">🥛 Catalog &amp; Zones</button>
+      <button type="button" class="admin-nav-btn" data-panel="wallet">💳 Wallet &amp; Billing</button>
+      <button type="button" class="admin-nav-btn" data-panel="reports">📊 Reports &amp; CSV</button>
+
+      <div style="margin-top:auto;padding-top:12px;">
+        <button type="button" id="logout-btn" class="admin-nav-btn" style="color:var(--rose);">🚪 Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <!-- PANEL 1: DISPATCH -->
+      <section id="panel-dispatch">
+        <div class="section-header" style="flex-wrap:wrap;gap:12px;">
+          <div>
+            <h1 style="margin:0;font-size:22px;font-weight:800;">Morning Dispatch</h1>
+            <p class="muted small" style="margin:2px 0 0;">Procurement totals, subscription batching &amp; agent assignment</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="date" id="dispatch-date" class="input num" style="width:auto;" />
+            <button type="button" id="gen-subs-btn" class="btn btn-primary">⚡ Generate Subscription Orders</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="xs muted">PENDING ORDERS</div>
+            <div class="kpi-val num" style="color:var(--amber);" id="kpi-pending">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="xs muted">DELIVERED</div>
+            <div class="kpi-val num" style="color:var(--primary);" id="kpi-delivered">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="xs muted">TOTAL ITEMS / MILK NEEDED</div>
+            <div class="kpi-val num" id="kpi-volume">0</div>
+            <div class="xs muted" id="kpi-volume-breakdown"></div>
+          </div>
+          <div class="kpi-card">
+            <div class="xs muted">LOW / NEGATIVE WALLET</div>
+            <div class="kpi-val num" style="color:var(--rose);" id="kpi-low-wallet">0</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="section-header" style="flex-wrap:wrap;">
+            <h2 class="section-title">Today's Orders &amp; Agent Assignment</h2>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select id="bulk-agent-select" class="select" style="width:auto;min-height:38px;"></select>
+              <button type="button" id="bulk-assign-btn" class="btn btn-soft btn-sm">Assign Selected</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="select-all-orders" /></th>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Type</th>
+                  <th>Agent</th>
+                  <th>Status</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="dispatch-orders-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: CATALOG & ZONES -->
+      <section id="panel-catalog" class="hidden">
+        <h1 style="margin:0 0 14px;font-size:22px;font-weight:800;">Catalog, Zones &amp; Store Settings</h1>
+
+        <div class="card" style="margin-bottom:16px;">
+          <h2 class="section-title" style="margin-bottom:12px;">Global Store Settings</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+            <div class="field">
+              <label for="cfg-store-open">Store Status</label>
+              <select id="cfg-store-open" class="select">
+                <option value="true">Open (Accepting Pre-Orders)</option>
+                <option value="false">Closed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfg-cutoff">Daily Cutoff Time</label>
+              <input id="cfg-cutoff" type="time" class="input num" />
+            </div>
+            <div class="field">
+              <label for="cfg-fee">Delivery Fee (₹)</label>
+              <input id="cfg-fee" type="number" class="input num" />
+            </div>
+            <div class="field">
+              <label for="cfg-free-above">Free Delivery Above (₹)</label>
+              <input id="cfg-free-above" type="number" class="input num" />
+            </div>
+          </div>
+          <button type="button" id="save-config-btn" class="btn btn-primary" style="margin-top:10px;">Save Settings</button>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="section-header">
+            <h2 class="section-title">Products</h2>
+            <button type="button" id="add-product-btn" class="btn btn-soft btn-sm">+ Add Product</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Product</th><th>Category</th><th>Unit</th><th>Price</th><th>Stock</th><th>Sub?</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="products-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h2 class="section-title">Delivery Zones</h2>
+            <button type="button" id="add-zone-btn" class="btn btn-soft btn-sm">+ Add Zone</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Area</th><th>Pincode</th><th>Morning Slot</th><th>Active</th><th>Action</th></tr>
+              </thead>
+              <tbody id="zones-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: WALLET & BILLING -->
+      <section id="panel-wallet" class="hidden">
+        <h1 style="margin:0 0 14px;font-size:22px;font-weight:800;">Wallet &amp; Billing Desk</h1>
+
+        <div class="card" style="margin-bottom:16px;">
+          <h2 class="section-title" style="margin-bottom:10px;">Pending UPI Top-Up Requests</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Txn ID</th><th>Customer</th><th>Amount</th><th>UTR / Note</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="pending-topups-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <h2 class="section-title" style="margin-bottom:10px;">Manual Wallet Adjustment</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+            <select id="adj-user" class="select"></select>
+            <select id="adj-type" class="select"><option value="Credit">Credit (+)</option><option value="Debit">Debit (−)</option></select>
+            <input id="adj-amount" type="number" class="input num" placeholder="Amount ₹" />
+            <input id="adj-note" class="input" placeholder="Reason / Note" />
+            <button type="button" id="adj-submit-btn" class="btn btn-primary">Apply</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title" style="margin-bottom:10px;">Low / Negative Balance Customers</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Customer</th><th>Phone</th><th>Balance</th><th>WhatsApp Reminder</th></tr>
+              </thead>
+              <tbody id="low-wallet-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 4: REPORTS & CSV -->
+      <section id="panel-reports" class="hidden">
+        <div class="section-header" style="flex-wrap:wrap;">
+          <h1 style="margin:0;font-size:22px;font-weight:800;">Reports &amp; CSV Export</h1>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="export-orders-csv" class="btn btn-primary btn-sm">⬇ Export Orders CSV</button>
+            <button type="button" id="export-txns-csv" class="btn btn-soft btn-sm">⬇ Export Wallet CSV</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;">
+            <input type="date" id="rep-date" class="input num" />
+            <select id="rep-zone" class="select"><option value="">All Zones</option></select>
+            <select id="rep-agent" class="select"><option value="">All Agents</option></select>
+            <button type="button" id="rep-filter-btn" class="btn btn-outline">Filter</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Order ID</th><th>Customer</th><th>Zone</th><th>Items</th><th>Status</th><th>Total</th></tr>
+            </thead>
+            <tbody id="reports-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Product Editor -->
+  <div id="product-modal" class="modal-backdrop center-desktop">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <h3 style="margin:0 0 12px;" id="prod-modal-title">Add / Edit Product</h3>
+      <input type="hidden" id="prod-id" />
+      <div class="field"><label>Name</label><input id="prod-name" class="input" /></div>
+      <div class="field"><label>Category</label><input id="prod-cat" class="input" value="Milk" /></div>
+      <div class="field"><label>Unit</label><input id="prod-unit" class="input" placeholder="1 Ltr Glass Bottle" /></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field"><label>Price (₹)</label><input id="prod-price" type="number" class="input num" /></div>
+        <div class="field"><label>Stock</label><input id="prod-stock" type="number" class="input num" /></div>
+      </div>
+      <div class="field"><label>Icon Emoji or Image URL</label><input id="prod-img" class="input" value="🥛" /></div>
+      <div style="display:flex;gap:14px;margin:10px 0;">
+        <label><input type="checkbox" id="prod-sub" checked /> Allow Subscription</label>
+        <label><input type="checkbox" id="prod-active" checked /> Active</label>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-outline close-modal" data-close="product-modal" style="flex:1;">Cancel</button>
+        <button type="button" id="save-prod-btn" class="btn btn-primary" style="flex:2;">Save Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Zone Editor -->
+  <div id="zone-edit-modal" class="modal-backdrop center-desktop">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <h3 style="margin:0 0 12px;">Add / Edit Zone</h3>
+      <input type="hidden" id="z-id" />
+      <div class="field"><label>Area Name</label><input id="z-area" class="input" /></div>
+      <div class="field"><label>Pincode</label><input id="z-pin" class="input num" /></div>
+      <div class="field"><label>Morning Slot</label><input id="z-slot" class="input" value="6:00 AM - 7:30 AM" /></div>
+      <label style="display:block;margin:10px 0;"><input type="checkbox" id="z-active" checked /> Active Zone</label>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-outline close-modal" data-close="zone-edit-modal" style="flex:1;">Cancel</button>
+        <button type="button" id="save-zone-edit-btn" class="btn btn-primary" style="flex:2;">Save Zone</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/admin.js"></script>
+</body>
+</html>

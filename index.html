@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E6F4A" />
+  <title>PastureFresh Dairy — Sign In</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="mobile-portal">
+  <main class="app-shell" style="padding-bottom: 32px;">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand-logo">🥛</div>
+        <div>
+          <div class="topbar-title" id="app-name">PastureFresh Dairy</div>
+          <div class="topbar-sub">Morning Milk &amp; Dairy Delivery</div>
+        </div>
+      </div>
+      <span id="demo-badge" class="demo-pill hidden">DEMO MODE</span>
+    </header>
+
+    <div class="page-body" style="padding-top: 24px;">
+      <section class="card" style="padding: 22px 18px;">
+        <div style="margin-bottom: 18px;">
+          <span class="badge badge-green" style="margin-bottom: 10px;">Farm to Doorstep by 7 AM</span>
+          <h1 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em;">
+            Welcome back
+          </h1>
+          <p class="muted small" style="margin: 0;">
+            Enter your registered mobile number and 4-digit PIN to continue.
+          </p>
+        </div>
+
+        <form id="login-form" autocomplete="on">
+          <div class="field">
+            <label for="phone">Mobile Number</label>
+            <input
+              id="phone"
+              type="tel"
+              inputmode="numeric"
+              maxlength="10"
+              class="input num"
+              placeholder="10-digit phone number"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="pin">4-Digit PIN</label>
+            <input
+              id="pin"
+              type="password"
+              inputmode="numeric"
+              maxlength="4"
+              pattern="\d{4}"
+              class="input num"
+              placeholder="••••"
+              required
+            />
+          </div>
+
+          <button type="submit" id="login-btn" class="btn btn-primary btn-block" style="margin-top: 16px;">
+            Sign In
+          </button>
+        </form>
+      </section>
+
+      <!-- Demo Quick-Login Card (visible only when USE_MOCK_DATA = true) -->
+      <section id="demo-card" class="card hidden">
+        <div class="section-header" style="margin-bottom: 8px;">
+          <h2 class="section-title" style="font-size: 14px;">Quick Demo Sign-In (PIN: 1234)</h2>
+          <button id="reset-demo-btn" class="btn btn-outline btn-sm" type="button">Reset Data</button>
+        </div>
+        <p class="muted xs" style="margin: 0 0 12px;">
+          Preview any role instantly using local mock data.
+        </p>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+          <button type="button" class="btn btn-soft btn-sm demo-fill" data-phone="9876543210" data-pin="1234">
+            Customer
+          </button>
+          <button type="button" class="btn btn-soft btn-sm demo-fill" data-phone="9988776655" data-pin="1234">
+            Agent
+          </button>
+          <button type="button" class="btn btn-soft btn-sm demo-fill" data-phone="9000000000" data-pin="1234">
+            Admin
+          </button>
+        </div>
+      </section>
+
+      <p class="muted xs" style="text-align: center; margin: 8px 0 0;">
+        Secured with client-side SHA-256 PIN hashing.
+      </p>
+    </div>
+  </main>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/auth.js"></script>
+</body>
+</html>

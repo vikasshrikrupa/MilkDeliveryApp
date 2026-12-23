@@ -1,0 +1,19 @@
+{
+  "name": "PastureFresh Dairy — Morning Milk Delivery",
+  "short_name": "PastureFresh",
+  "description": "Fresh farm milk & dairy pre-order, subscription, delivery & billing PWA.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAFBF9",
+  "theme_color": "#1E6F4A",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

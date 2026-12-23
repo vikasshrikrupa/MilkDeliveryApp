@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E6F4A" />
+  <title>PastureFresh — Customer Portal</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="mobile-portal">
+  <div class="app-shell">
+    <!-- Sticky Header -->
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand-logo">🥛</div>
+        <div>
+          <div class="topbar-title" id="cust-greeting">PastureFresh</div>
+          <button type="button" id="open-zone-btn" class="topbar-sub" style="background:none;border:none;padding:0;cursor:pointer;">
+            <span id="cust-zone-label">Select area</span> ▾
+          </button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="demo-badge" class="demo-pill hidden">DEMO</span>
+        <button type="button" id="logout-btn" class="icon-btn" title="Sign out" aria-label="Sign out">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Tab: HOME -->
+    <main id="tab-home" class="page-body">
+      <div id="store-banner" class="status-banner open">
+        <div>
+          <strong id="store-status-text">Open for Tomorrow Morning</strong>
+          <div class="xs" id="cutoff-countdown">Pre-order cutoff: 9:00 PM</div>
+        </div>
+        <span class="badge badge-green num" id="slot-pill">6:00 AM</span>
+      </div>
+
+      <div id="out-of-zone-banner" class="status-banner closed hidden">
+        <div>
+          <strong>Outside Active Delivery Zone</strong>
+          <div class="xs">You can browse our catalog. Ordering is disabled for this area.</div>
+        </div>
+        <button type="button" id="notify-launch-btn" class="btn btn-rose btn-sm">Notify Me</button>
+      </div>
+
+      <div class="pill-row" id="category-pills"></div>
+      <div class="product-grid" id="product-list">
+        <div class="skeleton" style="height:98px;"></div>
+        <div class="skeleton" style="height:98px;"></div>
+        <div class="skeleton" style="height:98px;"></div>
+      </div>
+    </main>
+
+    <!-- Tab: PLANS -->
+    <main id="tab-plans" class="page-body hidden">
+      <div class="section-header">
+        <h2 class="section-title">Active Milk Plans</h2>
+        <button type="button" id="go-add-sub-btn" class="btn btn-soft btn-sm">+ New Plan</button>
+      </div>
+      <div id="plans-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </main>
+
+    <!-- Tab: ORDERS -->
+    <main id="tab-orders" class="page-body hidden">
+      <div class="section-header">
+        <h2 class="section-title">Morning Deliveries</h2>
+        <button type="button" id="refresh-orders-btn" class="btn btn-outline btn-sm">Refresh</button>
+      </div>
+      <div id="orders-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </main>
+
+    <!-- Tab: WALLET -->
+    <main id="tab-wallet" class="page-body hidden">
+      <section class="wallet-hero">
+        <div class="xs" style="opacity:0.85;">POST-DELIVERY WALLET BALANCE</div>
+        <div class="balance num" id="wallet-balance">₹0</div>
+        <div class="xs" style="opacity:0.9; margin-bottom:14px;">
+          Billing deducts <strong>only after</strong> delivery is confirmed.
+        </div>
+        <button type="button" id="open-topup-btn" class="btn btn-sm" style="background:#fff;color:var(--primary);min-height:44px;padding:0 18px;">
+          + Top Up via UPI
+        </button>
+      </section>
+
+      <div class="section-header" style="margin-top:4px;">
+        <h2 class="section-title">Transaction Ledger</h2>
+      </div>
+      <div id="wallet-txns" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </main>
+
+    <!-- Floating Cart Bar -->
+    <div id="cart-bar" class="cart-bar hidden" role="button" tabindex="0">
+      <div>
+        <div class="small" style="font-weight:700;"><span id="cart-count" class="num">0</span> items</div>
+        <div class="xs" style="opacity:0.85;">Tomorrow morning slot</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;font-weight:800;">
+        <span id="cart-total" class="num">₹0</span>
+        <span>Review →</span>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Customer Navigation">
+      <button type="button" class="nav-item active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="plans">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Plans</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="orders">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <span>Orders</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="wallet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span>Wallet</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal: Location Gate -->
+  <div id="zone-modal" class="modal-backdrop center-desktop">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <h3 style="margin:0 0 6px;">Select Delivery Area</h3>
+      <p class="muted small" style="margin:0 0 14px;">Choose your neighborhood or check pincode availability.</p>
+      <div class="field">
+        <label for="zone-select">Area / Pincode</label>
+        <select id="zone-select" class="select"></select>
+      </div>
+      <div class="field">
+        <label for="zone-address">Flat / House &amp; Drop Instruction</label>
+        <textarea id="zone-address" class="textarea" placeholder="e.g., Flat 302, Greenview Apts — Leave in door bag"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button" id="gps-check-btn" class="btn btn-outline" style="flex:1;">Use GPS</button>
+        <button type="button" id="save-zone-btn" class="btn btn-primary" style="flex:2;">Confirm Area</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Cart Pre-Order Drawer -->
+  <div id="cart-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="section-header">
+        <h3 style="margin:0;">Tomorrow's Pre-Order</h3>
+        <button type="button" class="btn btn-outline btn-sm close-modal" data-close="cart-modal">Close</button>
+      </div>
+      <div id="cart-items-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+      <div class="card card-compact" style="background:var(--surface-subtle);margin-bottom:12px;">
+        <div class="xs muted">DROP SLOT &amp; ADDRESS</div>
+        <div class="small" style="font-weight:700;" id="cart-slot-label">6:00 AM - 7:30 AM</div>
+        <div class="xs muted" id="cart-address-label"></div>
+      </div>
+      <div class="field">
+        <label for="order-note">Delivery Note (optional)</label>
+        <input id="order-note" class="input" placeholder="e.g., Ring bell once" />
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;margin:12px 0;font-size:14px;">
+        <div style="display:flex;justify-content:space-between;"><span class="muted">Subtotal</span><span id="cart-subtotal" class="num">₹0</span></div>
+        <div style="display:flex;justify-content:space-between;"><span class="muted">Delivery Fee</span><span id="cart-fee" class="num">₹0</span></div>
+        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:16px;padding-top:6px;border-top:1px solid var(--border);">
+          <span>Total (billed after delivery)</span><span id="cart-grand-total" class="num">₹0</span>
+        </div>
+      </div>
+      <button type="button" id="submit-order-btn" class="btn btn-primary btn-block">Submit Pre-Order</button>
+    </div>
+  </div>
+
+  <!-- Modal: Subscribe -->
+  <div id="sub-modal" class="modal-backdrop center-desktop">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="section-header">
+        <h3 style="margin:0;">Subscribe: <span id="sub-prod-name"></span></h3>
+        <button type="button" class="btn btn-outline btn-sm close-modal" data-close="sub-modal">Close</button>
+      </div>
+      <div class="field">
+        <label for="sub-qty">Daily Quantity</label>
+        <input id="sub-qty" type="number" min="1" max="10" value="1" class="input num" />
+      </div>
+      <div class="field">
+        <label for="sub-days">Plan Duration</label>
+        <select id="sub-days" class="select">
+          <option value="15">15 Days</option>
+          <option value="30" selected>30 Days (Most Popular)</option>
+          <option value="90">90 Days</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sub-freq">Delivery Frequency</label>
+        <select id="sub-freq" class="select">
+          <option value="Daily">Daily</option>
+          <option value="Alternate-Day">Alternate-Day</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sub-start">Start Date</label>
+        <input id="sub-start" type="date" class="input num" />
+      </div>
+      <button type="button" id="confirm-sub-btn" class="btn btn-primary btn-block" style="margin-top:10px;">
+        Start Subscription
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: UPI Top-Up -->
+  <div id="topup-modal" class="modal-backdrop center-desktop">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="section-header">
+        <h3 style="margin:0;">Top Up Wallet via UPI</h3>
+        <button type="button" class="btn btn-outline btn-sm close-modal" data-close="topup-modal">Close</button>
+      </div>
+      <div class="card card-compact" style="background:var(--primary-soft);border-color:#C6E3D2;text-align:center;margin-bottom:14px;">
+        <div class="xs muted">Pay to Admin UPI ID</div>
+        <div style="font-size:17px;font-weight:800;color:var(--primary);margin:4px 0;" id="upi-id-display">pasturefresh@upi</div>
+        <div style="width:110px;height:110px;margin:8px auto;background:#fff;border:1px dashed var(--primary);border-radius:12px;display:grid;place-items:center;font-size:11px;color:var(--text-muted);">
+          UPI QR Code
+        </div>
+      </div>
+      <div class="field">
+        <label for="topup-amount">Amount (₹)</label>
+        <input id="topup-amount" type="number" min="50" step="50" value="500" class="input num" />
+      </div>
+      <div class="field">
+        <label for="topup-utr">UPI Reference / UTR Number</label>
+        <input id="topup-utr" class="input num" placeholder="12-digit UTR or txn ID" required />
+      </div>
+      <div class="field">
+        <label for="topup-note">Note (optional)</label>
+        <input id="topup-note" class="input" placeholder="e.g., Paid via GPay" />
+      </div>
+      <button type="button" id="submit-topup-btn" class="btn btn-primary btn-block">Submit for Verification</button>
+    </div>
+  </div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/customer.js"></script>
+</body>
+</html>
