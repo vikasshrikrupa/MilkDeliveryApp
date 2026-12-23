@@ -27,7 +27,7 @@ function doPost(e) {
 
 function doGet() {
   return ContentService.createTextOutput(
-    JSON.stringify({ ok: true, service: 'PastureFresh Dairy API' })
+    JSON.stringify({ ok: true, service: 'Sangam Milk Farm, Karad API' })
   ).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -547,31 +547,31 @@ function setupSheets() {
       ['delivery_fee', '15'],
       ['free_delivery_above', '150'],
       ['negative_grace_limit', '-100'],
-      ['admin_upi_id', 'pasturefresh@upi'],
+      ['admin_upi_id', 'sangammilk@upi'],
       ['admin_whatsapp', '919876543210']
     ],
     Zones: [
       ['zone_id', 'area_name', 'pincode', 'morning_slot', 'is_active'],
-      ['Z1', 'Indiranagar', '560038', '6:00 AM - 7:30 AM', true],
-      ['Z2', 'Koramangala', '560034', '6:30 AM - 8:00 AM', true],
-      ['Z3', 'Jayanagar', '560011', '6:00 AM - 7:30 AM', true],
-      ['Z4', 'Whitefield', '560066', '7:00 AM - 8:30 AM', false]
+      ['Z1', 'Karad City', '415110', '6:00 AM - 7:30 AM', true],
+      ['Z2', 'Vidyanagar', '415124', '6:30 AM - 8:00 AM', true],
+      ['Z3', 'Malkapur', '415539', '6:00 AM - 7:30 AM', true],
+      ['Z4', 'Ogalewadi', '415105', '7:00 AM - 8:30 AM', true]
     ],
     Products: [
       ['product_id', 'name', 'category', 'unit', 'price', 'stock', 'allow_subscription', 'image_url', 'is_active'],
-      ['P1', 'A2 Desi Cow Milk', 'Milk', '1 Ltr Glass Bottle', 90, 120, true, '🥛', true],
-      ['P2', 'Farm Buffalo Milk', 'Milk', '1 Ltr Pouch', 82, 85, true, '🐄', true],
-      ['P3', 'Toned Fresh Milk', 'Milk', '500 ml', 34, 150, true, '🍼', true],
-      ['P4', 'Probiotic Set Curd', 'Curd & Paneer', '400 g Tub', 55, 45, true, '🥣', true],
-      ['P5', 'Malai Fresh Paneer', 'Curd & Paneer', '200 g Pack', 95, 30, false, '🧀', true],
-      ['P6', 'Bilona A2 Cow Ghee', 'Ghee & Butter', '500 ml Jar', 650, 18, false, '🍯', true]
+      ['P1', 'A2 Desi Cow Milk', 'Milk', '1 Ltr Pouch', 90, 120, true, './assets/products/cow-milk.png', true],
+      ['P2', 'Organic Buffalo Milk', 'Milk', '1 Ltr Pouch', 82, 85, true, './assets/products/buffalo-milk.png', true],
+      ['P3', 'Toned Fresh Cow Milk', 'Milk', '500 ml Pouch', 34, 150, true, './assets/products/cow-milk.png', true],
+      ['P4', 'Fresh Set Curd (Dahi)', 'Curd & Paneer', '400 g Tub', 55, 45, true, './assets/products/curd.png', true],
+      ['P5', 'Malai Fresh Paneer', 'Curd & Paneer', '200 g Pack', 95, 30, false, './assets/products/paneer.png', true],
+      ['P6', 'Homestyle Cow Ghee', 'Ghee & Butter', '500 ml Jar', 650, 18, false, './assets/products/cow-ghee.png', true]
     ],
     Users: [
       ['user_id', 'role', 'name', 'phone', 'pin_hash', 'zone_id', 'address', 'map_link', 'wallet_balance', 'status'],
-      ['U1', 'customer', 'Ananya Sharma', '9876543210', pin1234, 'Z1', 'Flat 302, Greenview Apts — Leave in door bag', 'https://maps.google.com/?q=12.9784,77.6408', 420, 'active'],
-      ['U2', 'customer', 'Rohan Mehta', '9876543211', pin1234, 'Z1', 'House 14, 6th Cross — Ring bell once', 'https://maps.google.com/?q=12.9719,77.6412', -45, 'active'],
-      ['A1', 'agent', 'Karthik Gowda', '9988776655', pin1234, 'Z1', 'Indiranagar Hub', '', 0, 'active'],
-      ['ADM1', 'admin', 'Admin', '9000000000', pin1234, '', 'Dairy HQ', '', 0, 'active']
+      ['U1', 'customer', 'Ananya Deshmukh', '9876543210', pin1234, 'Z1', 'Flat 302, Krishna Residency, Karad City — Leave in door bag', 'https://maps.google.com/?q=17.2892,74.1817', 420, 'active'],
+      ['U2', 'customer', 'Rohan Patil', '9876543211', pin1234, 'Z1', 'House 14, Mangalwar Peth, Karad City — Ring bell once', 'https://maps.google.com/?q=17.2865,74.1840', -45, 'active'],
+      ['A1', 'agent', 'Karthik Pawar', '9988776655', pin1234, 'Z1', 'Karad City Hub', '', 0, 'active'],
+      ['ADM1', 'admin', 'Admin', '9000000000', pin1234, '', 'Sangam Milk Farm, Karad HQ', '', 0, 'active']
     ],
     Subscriptions: [
       ['sub_id', 'user_id', 'product_id', 'qty', 'plan_days', 'frequency', 'start_date', 'end_date', 'paused_dates', 'status'],

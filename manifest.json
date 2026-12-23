@@ -1,6 +1,6 @@
 {
-  "name": "PastureFresh Dairy — Morning Milk Delivery",
-  "short_name": "PastureFresh",
+  "name": "Sangam Milk Farm, Karad — Morning Milk Delivery",
+  "short_name": "Sangam Milk",
   "description": "Fresh farm milk & dairy pre-order, subscription, delivery & billing PWA.",
   "start_url": "./index.html",
   "scope": "./",

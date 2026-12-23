@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pasturefresh-v1';
+const CACHE_NAME = 'sangam-milk-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -13,7 +13,12 @@ const APP_SHELL = [
   './js/agent.js',
   './js/admin.js',
   './manifest.json',
-  './assets/icon.svg'
+  './assets/icon.svg',
+  './assets/products/cow-milk.png',
+  './assets/products/buffalo-milk.png',
+  './assets/products/curd.png',
+  './assets/products/paneer.png',
+  './assets/products/cow-ghee.png'
 ];
 
 self.addEventListener('install', (event) => {

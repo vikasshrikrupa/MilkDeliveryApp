@@ -392,15 +392,23 @@ a { color: var(--primary); text-decoration: none; }
 }
 
 .product-img {
-  width: 76px;
-  height: 76px;
+  width: 82px;
+  height: 82px;
   border-radius: var(--radius);
-  background: var(--primary-soft);
-  object-fit: cover;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  overflow: hidden;
   flex-shrink: 0;
   display: grid;
   place-items: center;
   font-size: 28px;
+}
+
+.product-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
 }
 
 .product-info {

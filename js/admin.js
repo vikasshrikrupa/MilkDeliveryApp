@@ -133,9 +133,14 @@
     document.getElementById('cfg-fee').value = d.config.delivery_fee || '15';
     document.getElementById('cfg-free-above').value = d.config.free_delivery_above || '150';
 
-    document.getElementById('products-tbody').innerHTML = d.products.map((p) => `
+    document.getElementById('products-tbody').innerHTML = d.products.map((p) => {
+      const isImg = p.image_url && (p.image_url.startsWith('http') || p.image_url.startsWith('./') || p.image_url.startsWith('assets/'));
+      const thumb = isImg
+        ? `<img src="${p.image_url}" alt="${p.name}" style="width:34px;height:34px;object-fit:contain;border-radius:6px;background:#fff;border:1px solid var(--border);vertical-align:middle;margin-right:8px;" />`
+        : `${p.image_url || '🥛'} `;
+      return `
       <tr>
-        <td><strong>${p.image_url || '🥛'} ${p.name}</strong></td>
+        <td><div style="display:flex;align-items:center;">${thumb}<strong>${p.name}</strong></div></td>
         <td>${p.category}</td>
         <td>${p.unit}</td>
         <td class="num">${API.formatCurrency(p.price)}</td>
@@ -144,7 +149,7 @@
         <td><span class="badge ${p.is_active ? 'badge-green' : 'badge-rose'}">${p.is_active ? 'Active' : 'Disabled'}</span></td>
         <td><button type="button" class="btn btn-outline btn-sm edit-prod-btn" data-id="${p.product_id}">Edit</button></td>
       </tr>
-    `).join('');
+    `;}).join('');
 
     document.querySelectorAll('.edit-prod-btn').forEach((b) => {
       b.addEventListener('click', () => {
@@ -286,7 +291,7 @@
     const lowCustomers = customers.filter((c) => Number(c.wallet_balance) <= 50);
     document.getElementById('low-wallet-tbody').innerHTML = lowCustomers.length
       ? lowCustomers.map((c) => {
-          const msg = `Hi ${c.name}, your PastureFresh Dairy wallet balance is ${API.formatCurrency(c.wallet_balance)}. Please top up via UPI (${d.config.admin_upi_id || 'pasturefresh@upi'}) to keep morning milk deliveries uninterrupted.`;
+          const msg = `Hi ${c.name}, your Sangam Milk Farm, Karad wallet balance is ${API.formatCurrency(c.wallet_balance)}. Please top up via UPI (${d.config.admin_upi_id || 'sangammilk@upi'}) to keep morning milk deliveries uninterrupted.`;
           return `
             <tr>
               <td><strong>${c.name}</strong></td>

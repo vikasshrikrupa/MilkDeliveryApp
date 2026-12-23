@@ -4,8 +4,8 @@
 (function () {
   const CFG = window.APP_CONFIG;
   const SESSION_KEY = 'pf_session_v1';
-  const BOOTSTRAP_CACHE_KEY = 'pf_bootstrap_v1';
-  const MOCK_DB_KEY = 'pf_mock_db_v1';
+  const BOOTSTRAP_CACHE_KEY = 'pf_bootstrap_v2';
+  const MOCK_DB_KEY = 'pf_mock_db_v2';
 
   // ---------- Utilities ----------
   function todayISO(offsetDays = 0) {
@@ -79,54 +79,54 @@
         delivery_fee: '15',
         free_delivery_above: '150',
         negative_grace_limit: '-100',
-        admin_upi_id: 'pasturefresh@upi',
+        admin_upi_id: 'sangammilk@upi',
         admin_whatsapp: '919876543210'
       },
       zones: [
-        { zone_id: 'Z1', area_name: 'Indiranagar', pincode: '560038', morning_slot: '6:00 AM - 7:30 AM', is_active: true },
-        { zone_id: 'Z2', area_name: 'Koramangala', pincode: '560034', morning_slot: '6:30 AM - 8:00 AM', is_active: true },
-        { zone_id: 'Z3', area_name: 'Jayanagar', pincode: '560011', morning_slot: '6:00 AM - 7:30 AM', is_active: true },
-        { zone_id: 'Z4', area_name: 'Whitefield', pincode: '560066', morning_slot: '7:00 AM - 8:30 AM', is_active: false }
+        { zone_id: 'Z1', area_name: 'Karad City', pincode: '415110', morning_slot: '6:00 AM - 7:30 AM', is_active: true },
+        { zone_id: 'Z2', area_name: 'Vidyanagar', pincode: '415124', morning_slot: '6:30 AM - 8:00 AM', is_active: true },
+        { zone_id: 'Z3', area_name: 'Malkapur', pincode: '415539', morning_slot: '6:00 AM - 7:30 AM', is_active: true },
+        { zone_id: 'Z4', area_name: 'Ogalewadi', pincode: '415105', morning_slot: '7:00 AM - 8:30 AM', is_active: true }
       ],
       products: [
-        { product_id: 'P1', name: 'A2 Desi Cow Milk', category: 'Milk', unit: '1 Ltr Glass Bottle', price: 90, stock: 120, allow_subscription: true, image_url: '🥛', is_active: true },
-        { product_id: 'P2', name: 'Farm Buffalo Milk', category: 'Milk', unit: '1 Ltr Pouch', price: 82, stock: 85, allow_subscription: true, image_url: '🐄', is_active: true },
-        { product_id: 'P3', name: 'Toned Fresh Milk', category: 'Milk', unit: '500 ml', price: 34, stock: 150, allow_subscription: true, image_url: '🍼', is_active: true },
-        { product_id: 'P4', name: 'Probiotic Set Curd', category: 'Curd & Paneer', unit: '400 g Tub', price: 55, stock: 45, allow_subscription: true, image_url: '🥣', is_active: true },
-        { product_id: 'P5', name: 'Malai Fresh Paneer', category: 'Curd & Paneer', unit: '200 g Pack', price: 95, stock: 30, allow_subscription: false, image_url: '🧀', is_active: true },
-        { product_id: 'P6', name: 'Bilona A2 Cow Ghee', category: 'Ghee & Butter', unit: '500 ml Jar', price: 650, stock: 18, allow_subscription: false, image_url: '🍯', is_active: true }
+        { product_id: 'P1', name: 'A2 Desi Cow Milk', category: 'Milk', unit: '1 Ltr Pouch', price: 90, stock: 120, allow_subscription: true, image_url: './assets/products/cow-milk.png', is_active: true },
+        { product_id: 'P2', name: 'Organic Buffalo Milk', category: 'Milk', unit: '1 Ltr Pouch', price: 82, stock: 85, allow_subscription: true, image_url: './assets/products/buffalo-milk.png', is_active: true },
+        { product_id: 'P3', name: 'Toned Fresh Cow Milk', category: 'Milk', unit: '500 ml Pouch', price: 34, stock: 150, allow_subscription: true, image_url: './assets/products/cow-milk.png', is_active: true },
+        { product_id: 'P4', name: 'Fresh Set Curd (Dahi)', category: 'Curd & Paneer', unit: '400 g Tub', price: 55, stock: 45, allow_subscription: true, image_url: './assets/products/curd.png', is_active: true },
+        { product_id: 'P5', name: 'Malai Fresh Paneer', category: 'Curd & Paneer', unit: '200 g Pack', price: 95, stock: 30, allow_subscription: false, image_url: './assets/products/paneer.png', is_active: true },
+        { product_id: 'P6', name: 'Homestyle Cow Ghee', category: 'Ghee & Butter', unit: '500 ml Jar', price: 650, stock: 18, allow_subscription: false, image_url: './assets/products/cow-ghee.png', is_active: true }
       ],
       users: [
         {
-          user_id: 'U1', role: 'customer', name: 'Ananya Sharma', phone: '9876543210',
+          user_id: 'U1', role: 'customer', name: 'Ananya Deshmukh', phone: '9876543210',
           pin_hash: pin1234, zone_id: 'Z1',
-          address: 'Flat 302, Greenview Apts, 12th Main, Indiranagar — Leave in door bag',
-          map_link: 'https://maps.google.com/?q=12.9784,77.6408',
+          address: 'Flat 302, Krishna Residency, Shaniwar Peth, Karad City — Leave in door bag',
+          map_link: 'https://maps.google.com/?q=17.2892,74.1817',
           wallet_balance: 420, status: 'active'
         },
         {
-          user_id: 'U2', role: 'customer', name: 'Rohan Mehta', phone: '9876543211',
+          user_id: 'U2', role: 'customer', name: 'Rohan Patil', phone: '9876543211',
           pin_hash: pin1234, zone_id: 'Z1',
-          address: 'House 14, 6th Cross, Indiranagar — Ring bell once',
-          map_link: 'https://maps.google.com/?q=12.9719,77.6412',
+          address: 'House 14, Mangalwar Peth, Karad City — Ring bell once',
+          map_link: 'https://maps.google.com/?q=17.2865,74.1840',
           wallet_balance: -45, status: 'active'
         },
         {
-          user_id: 'U3', role: 'customer', name: 'Priya Nair', phone: '9876543212',
+          user_id: 'U3', role: 'customer', name: 'Priya Kulkarni', phone: '9876543212',
           pin_hash: pin1234, zone_id: 'Z2',
-          address: 'B-404, Palm Meadows, Koramangala 4th Block — Security gate drop',
-          map_link: 'https://maps.google.com/?q=12.9352,77.6245',
+          address: 'B-404, Koyna Enclave, Vidyanagar — Security gate drop',
+          map_link: 'https://maps.google.com/?q=17.3025,74.1852',
           wallet_balance: 180, status: 'active'
         },
         {
-          user_id: 'A1', role: 'agent', name: 'Karthik Gowda', phone: '9988776655',
+          user_id: 'A1', role: 'agent', name: 'Karthik Pawar', phone: '9988776655',
           pin_hash: pin1234, zone_id: 'Z1',
-          address: 'Indiranagar Hub', map_link: '', wallet_balance: 0, status: 'active'
+          address: 'Karad City Hub', map_link: '', wallet_balance: 0, status: 'active'
         },
         {
-          user_id: 'A2', role: 'agent', name: 'Suresh Babu', phone: '9988776656',
+          user_id: 'A2', role: 'agent', name: 'Suresh Jadhav', phone: '9988776656',
           pin_hash: pin1234, zone_id: 'Z2',
-          address: 'Koramangala Hub', map_link: '', wallet_balance: 0, status: 'active'
+          address: 'Vidyanagar Hub', map_link: '', wallet_balance: 0, status: 'active'
         },
         {
           user_id: 'ADM1', role: 'admin', name: 'Vikas (Admin)', phone: '9000000000',

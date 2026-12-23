@@ -203,9 +203,10 @@
     const canOrder = isOrderingAllowed();
     list.innerHTML = items.map((p) => {
       const qty = state.cart[p.product_id] || 0;
+      const isImg = p.image_url && (p.image_url.startsWith('http') || p.image_url.startsWith('./') || p.image_url.startsWith('assets/'));
       return `
         <article class="product-card">
-          <div class="product-img">${p.image_url && p.image_url.startsWith('http') ? `<img src="${p.image_url}" alt="${p.name}" />` : (p.image_url || '🥛')}</div>
+          <div class="product-img">${isImg ? `<img src="${p.image_url}" alt="${p.name}" loading="lazy" />` : (p.image_url || '🥛')}</div>
           <div class="product-info">
             <div class="product-name">${p.name}</div>
             <div class="product-meta">${p.unit} · ${p.stock > 0 ? `${p.stock} left` : 'Out of stock'}</div>
