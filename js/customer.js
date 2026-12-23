@@ -68,6 +68,19 @@
       renderOrders();
       renderWallet();
       updateCartBar();
+
+      // Background-refresh cached bootstrap so Admin product/zone edits appear right away
+      if (!force) {
+        API.getBootstrap(true).then((fresh) => {
+          state.config = fresh.config || {};
+          state.zones = fresh.zones || [];
+          state.products = (fresh.products || []).filter((p) => p.is_active);
+          renderHeaderAndGate();
+          renderCategories();
+          renderProducts();
+          renderPlans();
+        }).catch(() => {});
+      }
     } catch (err) {
       API.showToast(err.message || 'Failed to load data', 'error');
     }

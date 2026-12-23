@@ -251,6 +251,9 @@
           }
           throw new Error(data.error || 'Request failed');
         }
+        if (['saveProduct', 'saveZone', 'saveConfig'].includes(action)) {
+          localStorage.removeItem(BOOTSTRAP_CACHE_KEY);
+        }
         return data.data;
       } catch (err) {
         lastErr = err;

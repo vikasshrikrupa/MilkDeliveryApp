@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sangam-milk-v2';
+const CACHE_NAME = 'sangam-milk-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -46,18 +46,16 @@ self.addEventListener('fetch', (event) => {
   // Never cache Apps Script API requests
   if (request.url.includes('script.google.com')) return;
 
+  // Network-first so updates to HTML/JS/CSS appear immediately when online
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+    fetch(request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request))
   );
 });
