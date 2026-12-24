@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sangam-milk-v5';
+const CACHE_NAME = 'sangam-milk-v6';
 const APP_SHELL = [
   './',
   './index.html',

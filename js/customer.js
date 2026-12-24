@@ -642,8 +642,9 @@
     el.innerHTML = state.orders.map((o) => {
       const items = JSON.parse(o.items_json || '[]');
       const isMissed = o.status === 'Missed';
+      const isCancelled = o.status === 'Cancelled';
       const stepIdx = o.status === 'Delivered' ? 3 : o.status === 'Out for Delivery' ? 2 : 1;
-      const badgeCls = o.status === 'Delivered' ? 'badge-green' : o.status === 'Missed' ? 'badge-rose' : 'badge-amber';
+      const badgeCls = o.status === 'Delivered' ? 'badge-green' : (isMissed || isCancelled) ? 'badge-rose' : 'badge-amber';
       return `
         <article class="card">
           <div class="section-header" style="margin-bottom:4px;">
@@ -656,17 +657,21 @@
           <div class="small" style="margin-bottom:6px;">
             ${items.map((i) => `${i.name} × ${i.qty}`).join(', ')}
           </div>
-          <div class="stepper">
-            <div class="step ${stepIdx >= 1 ? (stepIdx === 1 && !isMissed ? 'active' : 'done') : ''}">
-              <div class="step-dot">1</div><div class="step-label">Pending</div>
+          ${isCancelled ? `
+            <div class="xs" style="color:var(--rose);margin:8px 0;">Order cancelled — no charge.</div>
+          ` : `
+            <div class="stepper">
+              <div class="step ${stepIdx >= 1 ? (stepIdx === 1 && !isMissed ? 'active' : 'done') : ''}">
+                <div class="step-dot">1</div><div class="step-label">Pending</div>
+              </div>
+              <div class="step ${isMissed ? 'missed' : stepIdx >= 2 ? (stepIdx === 2 ? 'active' : 'done') : ''}">
+                <div class="step-dot">${isMissed ? '!' : '2'}</div><div class="step-label">${isMissed ? 'Missed' : 'Out for Delivery'}</div>
+              </div>
+              <div class="step ${stepIdx === 3 ? 'done' : ''}">
+                <div class="step-dot">✓</div><div class="step-label">Delivered</div>
+              </div>
             </div>
-            <div class="step ${isMissed ? 'missed' : stepIdx >= 2 ? (stepIdx === 2 ? 'active' : 'done') : ''}">
-              <div class="step-dot">${isMissed ? '!' : '2'}</div><div class="step-label">${isMissed ? 'Missed' : 'Out for Delivery'}</div>
-            </div>
-            <div class="step ${stepIdx === 3 ? 'done' : ''}">
-              <div class="step-dot">✓</div><div class="step-label">Delivered</div>
-            </div>
-          </div>
+          `}
           <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border);font-size:13px;">
             <div>
               <span class="muted">Agent:</span> <strong>${o.agent_name || 'Assigned'}</strong>

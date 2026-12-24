@@ -608,9 +608,10 @@ a { color: var(--primary); text-decoration: none; }
   color: #fff;
 }
 .step.active .step-dot {
-  border-color: var(--primary);
-  color: var(--primary);
-  box-shadow: 0 0 0 4px var(--primary-soft);
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--amber-soft);
 }
 .step.missed .step-dot {
   background: var(--rose);
@@ -618,7 +619,8 @@ a { color: var(--primary); text-decoration: none; }
   color: #fff;
 }
 .step-label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
-.step.done .step-label, .step.active .step-label { color: var(--text); }
+.step.done .step-label { color: var(--text); }
+.step.active .step-label { color: #9A5512; font-weight: 700; }
 
 /* ---------- Wallet Hero ---------- */
 .wallet-hero {
