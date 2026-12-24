@@ -378,18 +378,15 @@
     }
   });
 
-  // Calendar UI state per subscription: { [sub_id]: { year, month, selected: Set<string> } }
-  const calState = {};
-
-  function getCalState(sub) {
-    if (!calState[sub.sub_id]) {
-      const now = new Date();
-      calState[sub.sub_id] = { year: now.getFullYear(), month: now.getMonth(), selected: new Set() };
-    }
-    return calState[sub.sub_id];
-  }
+  // Unified Delivery Calendar state
+  const unifiedCal = {
+    year: new Date().getFullYear(),
+    month: new Date().getMonth(),
+    selectedDate: API.todayISO(1)
+  };
 
   function isScheduledDelivery(sub, iso) {
+    if (sub.status !== 'Active') return false;
     const start = String(sub.start_date || '').slice(0, 10);
     const end = String(sub.end_date || '').slice(0, 10);
     if (!start || !end || iso < start || iso > end) return false;
@@ -400,15 +397,18 @@
     return true;
   }
 
-  function buildSubCalendarHTML(sub) {
-    const cs = getCalState(sub);
-    const pausedSet = new Set(Array.isArray(sub.paused_dates) ? sub.paused_dates : []);
-    const today = API.todayISO(0);
+  function getDateItems(iso) {
+    const activeSubs = state.subscriptions.filter((s) => isScheduledDelivery(s, iso));
+    const dayOrders = state.orders.filter((o) => String(o.date || '').slice(0, 10) === iso && o.status !== 'Cancelled');
+    return { activeSubs, dayOrders };
+  }
 
-    const firstDay = new Date(cs.year, cs.month, 1);
+  function buildUnifiedCalendarHTML() {
+    const today = API.todayISO(0);
+    const firstDay = new Date(unifiedCal.year, unifiedCal.month, 1);
     const monthLabel = firstDay.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
     const startDow = firstDay.getDay();
-    const daysInMonth = new Date(cs.year, cs.month + 1, 0).getDate();
+    const daysInMonth = new Date(unifiedCal.year, unifiedCal.month + 1, 0).getDate();
 
     const dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
       .map((d) => `<div class="cal-dow">${d}</div>`).join('');
@@ -417,124 +417,190 @@
     for (let i = 0; i < startDow; i++) cells += `<div class="cal-day empty"></div>`;
 
     for (let day = 1; day <= daysInMonth; day++) {
-      const iso = `${cs.year}-${String(cs.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const scheduled = isScheduledDelivery(sub, iso);
-      const isCancelled = pausedSet.has(iso);
-      const isPast = iso <= today;
-      const isSelected = cs.selected.has(iso);
+      const iso = `${unifiedCal.year}-${String(unifiedCal.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const { activeSubs, dayOrders } = getDateItems(iso);
 
+      let activeCount = 0;
+      let cancelledCount = 0;
+      activeSubs.forEach((s) => {
+        const paused = Array.isArray(s.paused_dates) ? s.paused_dates : [];
+        if (paused.includes(iso)) cancelledCount++;
+        else activeCount++;
+      });
+      dayOrders.forEach((o) => {
+        if (o.status === 'Missed') cancelledCount++;
+        else activeCount++;
+      });
+
+      const hasAny = activeCount > 0 || cancelledCount > 0;
       let cls = 'cal-day num';
-      if (scheduled) cls += isCancelled ? ' cancelled' : ' delivery';
-      if (isPast && scheduled) cls += ' past';
-      if (isSelected) cls += ' selected';
+      if (hasAny) {
+        if (activeCount > 0 && cancelledCount === 0) cls += ' delivery';
+        else if (activeCount === 0 && cancelledCount > 0) cls += ' cancelled';
+        else cls += ' partial';
+      }
+      if (iso < today && hasAny) cls += ' past';
+      if (unifiedCal.selectedDate === iso) cls += ' selected';
 
-      const interactive = scheduled && !isPast;
-      cells += `<button type="button" class="${cls}" ${interactive ? `data-sub="${sub.sub_id}" data-date="${iso}"` : 'disabled'}>${day}</button>`;
+      cells += `<button type="button" class="${cls}" data-cal-date="${iso}" style="cursor:pointer;">${day}</button>`;
     }
 
-    const selArr = Array.from(cs.selected).sort();
-    const selHasGreen = selArr.some((d) => !pausedSet.has(d));
-    const selHasRed = selArr.some((d) => pausedSet.has(d));
+    // Selected Date Details
+    const selIso = unifiedCal.selectedDate;
+    const { activeSubs, dayOrders } = getDateItems(selIso);
+    const canModify = selIso > today;
+
+    let detailsHTML = '';
+    if (!activeSubs.length && !dayOrders.length) {
+      detailsHTML = `<div class="xs muted" style="padding:8px 0;">No deliveries or orders scheduled for <strong>${selIso}</strong>.</div>`;
+    } else {
+      const subRows = activeSubs.map((s) => {
+        const prod = state.products.find((p) => p.product_id === s.product_id) || { name: s.product_id };
+        const paused = Array.isArray(s.paused_dates) ? s.paused_dates : [];
+        const isPaused = paused.includes(selIso);
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">
+            <div>
+              <div class="small" style="font-weight:700;">${prod.name} × ${s.qty}</div>
+              <div class="xs muted">${s.frequency} Plan · ${isPaused ? '<span style="color:var(--rose);font-weight:700;">Cancelled</span>' : '<span style="color:var(--primary);font-weight:700;">Scheduled</span>'}</div>
+            </div>
+            ${canModify ? `
+              <button type="button" class="btn ${isPaused ? 'btn-primary' : 'btn-rose-soft'} btn-sm date-sub-toggle" data-sub="${s.sub_id}" data-date="${selIso}">
+                ${isPaused ? 'Restore' : 'Cancel Day'}
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const ordRows = dayOrders.map((o) => {
+        const items = JSON.parse(o.items_json || '[]');
+        const label = items.map((i) => `${i.name} × ${i.qty}`).join(', ');
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">
+            <div>
+              <div class="small" style="font-weight:700;">${label}</div>
+              <div class="xs muted num">${o.order_id} · ${o.order_type} · ${o.status} · ${API.formatCurrency(o.total)}</div>
+            </div>
+            ${canModify && o.status === 'Pending' ? `
+              <button type="button" class="btn btn-rose-soft btn-sm date-ord-cancel" data-ord="${o.order_id}">Cancel Order</button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      detailsHTML = subRows + ordRows;
+    }
 
     return `
-      <div class="cal-box">
-        <div class="cal-header">
-          <button type="button" class="btn btn-outline btn-sm cal-nav" data-sub="${sub.sub_id}" data-dir="-1">‹ Prev</button>
-          <strong class="small">${monthLabel}</strong>
-          <button type="button" class="btn btn-outline btn-sm cal-nav" data-sub="${sub.sub_id}" data-dir="1">Next ›</button>
+      <section class="card">
+        <div class="section-header" style="margin-bottom:4px;">
+          <h3 class="section-title">Delivery Calendar</h3>
+          <span class="xs muted">Tap any date to view/cancel</span>
         </div>
-        <div class="cal-legend">
-          <span><i class="cal-dot green"></i> Delivery</span>
-          <span><i class="cal-dot red"></i> Cancelled</span>
-          <span><i class="cal-dot grey"></i> Off / Outside Plan</span>
-        </div>
-        <div class="cal-grid">${dows}${cells}</div>
-        <div class="cal-actions">
-          <div class="xs muted num">
-            ${selArr.length ? `Selected: <strong>${selArr.length} date(s)</strong>` : 'Tap any upcoming green/red date to select'}
+        <div class="cal-box" style="margin-top:6px;">
+          <div class="cal-header">
+            <button type="button" class="btn btn-outline btn-sm cal-nav" data-dir="-1">‹ Prev</button>
+            <strong class="small">${monthLabel}</strong>
+            <button type="button" class="btn btn-outline btn-sm cal-nav" data-dir="1">Next ›</button>
           </div>
-          <div style="display:flex;gap:6px;">
-            ${selHasGreen ? `<button type="button" class="btn btn-rose btn-sm cal-apply" data-sub="${sub.sub_id}" data-mode="cancel">Cancel Selected</button>` : ''}
-            ${selHasRed ? `<button type="button" class="btn btn-primary btn-sm cal-apply" data-sub="${sub.sub_id}" data-mode="restore">Restore Delivery</button>` : ''}
+          <div class="cal-legend">
+            <span><i class="cal-dot green"></i> Scheduled</span>
+            <span><i class="cal-dot red"></i> Cancelled</span>
+            <span><i class="cal-dot grey"></i> No Delivery</span>
+          </div>
+          <div class="cal-grid">${dows}${cells}</div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+            <div class="small" style="font-weight:800;margin-bottom:4px;">📅 Deliveries on <span class="num">${selIso}</span></div>
+            ${detailsHTML}
           </div>
         </div>
-      </div>
+      </section>
     `;
   }
 
   function renderPlans() {
     const el = document.getElementById('plans-list');
-    if (!state.subscriptions.length) {
-      el.innerHTML = `<div class="card empty-state"><div class="empty-icon">📅</div>No active subscriptions yet.<br><span class="xs">Tap Subscribe on any milk product to start.</span></div>`;
-      return;
-    }
-    el.innerHTML = state.subscriptions.map((s) => {
-      const prod = state.products.find((p) => p.product_id === s.product_id) || { name: s.product_id, price: 0 };
-      const startStr = String(s.start_date || '').slice(0, 10);
-      const endStr = String(s.end_date || '').slice(0, 10);
-      return `
-        <article class="card">
-          <div class="section-header" style="margin-bottom:6px;">
-            <div>
-              <div style="font-weight:700;">${prod.name}</div>
-              <div class="xs muted num">${s.qty} unit/drop · ${s.frequency} · ${s.plan_days} days</div>
-            </div>
-            <span class="badge ${s.status === 'Active' ? 'badge-green' : 'badge-amber'}">${s.status}</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="xs muted num">${startStr} → ${endStr}</span>
-            <div style="display:flex;gap:6px;align-items:center;">
-              ${s.qty > 1 ? `<button type="button" class="btn btn-soft btn-sm plan-qty-btn" data-id="${s.sub_id}" data-delta="-1">−1 Qty</button>` : ''}
-              <button type="button" class="btn btn-soft btn-sm plan-qty-btn" data-id="${s.sub_id}" data-delta="1">+1 Qty</button>
-            </div>
-          </div>
-          ${buildSubCalendarHTML(s)}
-        </article>
-      `;
-    }).join('');
+    const visibleSubs = state.subscriptions.filter((s) => s.status !== 'Cancelled');
+
+    const calendarSection = buildUnifiedCalendarHTML();
+    const plansSection = !visibleSubs.length
+      ? `<div class="card empty-state"><div class="empty-icon">📅</div>No active subscription plans.<br><span class="xs">Tap Subscribe on any milk product to start.</span></div>`
+      : `<div class="xs muted" style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-top:4px;">Active Subscription Plans (${visibleSubs.length})</div>` +
+        visibleSubs.map((s) => {
+          const prod = state.products.find((p) => p.product_id === s.product_id) || { name: s.product_id, price: 0 };
+          const startStr = String(s.start_date || '').slice(0, 10);
+          const endStr = String(s.end_date || '').slice(0, 10);
+          return `
+            <article class="card">
+              <div class="section-header" style="margin-bottom:6px;">
+                <div>
+                  <div style="font-weight:700;">${prod.name}</div>
+                  <div class="xs muted num">${s.qty} unit/drop · ${s.frequency} · ${s.plan_days} days</div>
+                </div>
+                <span class="badge badge-green">${s.status}</span>
+              </div>
+              <div class="xs muted num" style="margin-bottom:10px;">${startStr} → ${endStr}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div style="display:flex;gap:6px;">
+                  ${s.qty > 1 ? `<button type="button" class="btn btn-soft btn-sm plan-qty-btn" data-id="${s.sub_id}" data-delta="-1">−1 Qty</button>` : ''}
+                  <button type="button" class="btn btn-soft btn-sm plan-qty-btn" data-id="${s.sub_id}" data-delta="1">+1 Qty</button>
+                </div>
+                <button type="button" class="btn btn-rose-soft btn-sm plan-cancel-btn" data-id="${s.sub_id}">Cancel Plan</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+    el.innerHTML = calendarSection + plansSection;
 
     el.querySelectorAll('.cal-nav').forEach((b) => {
       b.addEventListener('click', () => {
-        const sub = state.subscriptions.find((x) => x.sub_id === b.dataset.sub);
-        const cs = getCalState(sub);
-        const d = new Date(cs.year, cs.month + Number(b.dataset.dir), 1);
-        cs.year = d.getFullYear();
-        cs.month = d.getMonth();
+        const d = new Date(unifiedCal.year, unifiedCal.month + Number(b.dataset.dir), 1);
+        unifiedCal.year = d.getFullYear();
+        unifiedCal.month = d.getMonth();
         renderPlans();
       });
     });
 
-    el.querySelectorAll('.cal-day[data-date]').forEach((b) => {
+    el.querySelectorAll('[data-cal-date]').forEach((b) => {
       b.addEventListener('click', () => {
-        const sub = state.subscriptions.find((x) => x.sub_id === b.dataset.sub);
-        const cs = getCalState(sub);
-        const dt = b.dataset.date;
-        if (cs.selected.has(dt)) cs.selected.delete(dt);
-        else cs.selected.add(dt);
+        unifiedCal.selectedDate = b.dataset.calDate;
         renderPlans();
       });
     });
 
-    el.querySelectorAll('.cal-apply').forEach((b) => {
+    el.querySelectorAll('.date-sub-toggle').forEach((b) => {
       b.addEventListener('click', async () => {
         const sub = state.subscriptions.find((x) => x.sub_id === b.dataset.sub);
-        const cs = getCalState(sub);
+        const dt = b.dataset.date;
         const set = new Set(Array.isArray(sub.paused_dates) ? sub.paused_dates : []);
-        const isCancel = b.dataset.mode === 'cancel';
-        cs.selected.forEach((dt) => {
-          if (isCancel) set.add(dt);
-          else set.delete(dt);
-        });
+        const wasPaused = set.has(dt);
+        if (wasPaused) set.delete(dt);
+        else set.add(dt);
         b.disabled = true;
         try {
           const nextPaused = Array.from(set).sort();
           await API.call('updateSubscription', { sub_id: sub.sub_id, paused_dates: nextPaused });
           sub.paused_dates = nextPaused;
-          cs.selected.clear();
-          API.showToast(isCancel ? 'Selected date(s) cancelled' : 'Delivery restored', 'success');
+          API.showToast(wasPaused ? `Restored for ${dt}` : `Cancelled for ${dt}`, 'success');
           renderPlans();
         } catch (err) {
           API.showToast(err.message || 'Update failed', 'error');
+          b.disabled = false;
+        }
+      });
+    });
+
+    el.querySelectorAll('.date-ord-cancel').forEach((b) => {
+      b.addEventListener('click', async () => {
+        b.disabled = true;
+        try {
+          await API.call('cancelOrder', { order_id: b.dataset.ord });
+          API.showToast(`Order ${b.dataset.ord} cancelled`, 'success');
+          loadAll();
+        } catch (err) {
+          API.showToast(err.message || 'Cancel failed', 'error');
           b.disabled = false;
         }
       });
@@ -547,6 +613,21 @@
         await API.call('updateSubscription', { sub_id: sub.sub_id, qty: nextQty });
         API.showToast(`Quantity updated to ${nextQty}`, 'success');
         loadAll();
+      });
+    });
+
+    el.querySelectorAll('.plan-cancel-btn').forEach((b) => {
+      b.addEventListener('click', async () => {
+        if (!confirm('Cancel this subscription plan?')) return;
+        b.disabled = true;
+        try {
+          await API.call('updateSubscription', { sub_id: b.dataset.id, status: 'Cancelled' });
+          API.showToast('Subscription plan cancelled', 'success');
+          loadAll();
+        } catch (err) {
+          API.showToast(err.message || 'Failed to cancel plan', 'error');
+          b.disabled = false;
+        }
       });
     });
   }

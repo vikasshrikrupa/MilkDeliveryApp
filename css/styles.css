@@ -921,6 +921,13 @@ tr:last-child td { border-bottom: none; }
   cursor: pointer;
 }
 
+.cal-day.partial {
+  background: var(--amber-soft);
+  color: #9A5512;
+  border-color: #F3D5B5;
+  cursor: pointer;
+}
+
 .cal-day.past {
   opacity: 0.55;
   cursor: default;

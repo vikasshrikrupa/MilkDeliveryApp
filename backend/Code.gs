@@ -82,8 +82,9 @@ function verifySession(token) {
 }
 
 function requireRole(session, roles) {
-  if (!session || !roles.includes(session.role)) {
-    throw new Error('Unauthorized: insufficient role permissions');
+  const r = session && session.role ? String(session.role).trim().toLowerCase() : '';
+  if (!r || !roles.includes(r)) {
+    throw new Error('Unauthorized: insufficient role permissions (got "' + (r || 'none') + '")');
   }
 }
 
@@ -120,9 +121,10 @@ function routeAction(action, body, session) {
       if (!u) throw new Error('Invalid phone number or PIN.');
       if (String(u.status) !== 'active') throw new Error('Account is inactive.');
 
+      const roleNorm = String(u.role || '').trim().toLowerCase();
       const token = Utilities.getUuid();
       const safeUser = {
-        user_id: u.user_id, role: u.role, name: u.name, phone: String(u.phone),
+        user_id: u.user_id, role: roleNorm, name: u.name, phone: String(u.phone),
         zone_id: u.zone_id, address: u.address, map_link: u.map_link,
         wallet_balance: Number(u.wallet_balance || 0), status: u.status
       };
@@ -268,6 +270,24 @@ function routeAction(action, body, session) {
         if (body.paused_dates !== undefined) sh.getRange(sub._row, 9).setValue(JSON.stringify(body.paused_dates));
         if (body.status !== undefined) sh.getRange(sub._row, 10).setValue(body.status);
         return { updated: true };
+      });
+    }
+
+    case 'cancelOrder': {
+      return withLock(() => {
+        const sh = getSheet('Orders');
+        const ord = readTable('Orders').find((o) => o.order_id === body.order_id);
+        if (!ord) throw new Error('Order not found');
+        if (session.role !== 'admin' && ord.user_id !== session.user_id) {
+          throw new Error('Unauthorized to cancel this order');
+        }
+        if (ord.status !== 'Pending') {
+          throw new Error('Only Pending orders can be cancelled');
+        }
+        sh.getRange(ord._row, 12).setValue('Cancelled');
+        sh.getRange(ord._row, 14).setValue(false);
+        sh.getRange(ord._row, 15).setValue('Cancelled by customer');
+        return { order_id: ord.order_id, status: 'Cancelled' };
       });
     }
 

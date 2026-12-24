@@ -51,8 +51,21 @@
     }, 3200);
   }
 
-  function getSession() {
+  function detectPageRole() {
+    const p = window.location.pathname.toLowerCase();
+    if (p.includes('agent.html')) return 'agent';
+    if (p.includes('admin.html')) return 'admin';
+    if (p.includes('customer.html')) return 'customer';
+    return null;
+  }
+
+  function getSession(role) {
     try {
+      const targetRole = role || detectPageRole();
+      if (targetRole) {
+        const roleRaw = localStorage.getItem(`${SESSION_KEY}_${targetRole}`);
+        if (roleRaw) return JSON.parse(roleRaw);
+      }
       const raw = localStorage.getItem(SESSION_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch {
@@ -60,9 +73,15 @@
     }
   }
 
-  function setSession(session) {
-    if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    else localStorage.removeItem(SESSION_KEY);
+  function setSession(session, role) {
+    const targetRole = role || (session && session.user && session.user.role) || detectPageRole();
+    if (session) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      if (targetRole) localStorage.setItem(`${SESSION_KEY}_${targetRole}`, JSON.stringify(session));
+    } else {
+      if (targetRole) localStorage.removeItem(`${SESSION_KEY}_${targetRole}`);
+      else localStorage.removeItem(SESSION_KEY);
+    }
   }
 
   // ---------- Seed Mock Database ----------
@@ -392,6 +411,17 @@
         if (payload.status !== undefined) sub.status = payload.status;
         saveMockDB(db);
         return { subscription: sub };
+      }
+
+      case 'cancelOrder': {
+        const ord = db.orders.find((o) => o.order_id === payload.order_id);
+        if (!ord) throw new Error('Order not found');
+        if (ord.status !== 'Pending') throw new Error('Only Pending orders can be cancelled');
+        ord.status = 'Cancelled';
+        ord.billed = false;
+        ord.note = 'Cancelled by customer';
+        saveMockDB(db);
+        return { order: ord };
       }
 
       case 'submitUpiTopup': {

@@ -9,7 +9,7 @@
   };
 
   function requireRole(expectedRole) {
-    const session = API.getSession();
+    const session = API.getSession(expectedRole);
     if (!session || !session.user) {
       window.location.replace('./index.html');
       return null;
@@ -22,7 +22,8 @@
   }
 
   function logout() {
-    API.setSession(null);
+    const session = API.getSession();
+    API.setSession(null, session?.user?.role);
     window.location.replace('./index.html');
   }
 
@@ -40,9 +41,9 @@
   if (!form) return;
 
   const existing = API.getSession();
-  if (existing && existing.user && ROLE_ROUTES[existing.user.role]) {
-    window.location.replace(ROLE_ROUTES[existing.user.role]);
-    return;
+  // Do not auto-redirect from index.html if user explicitly wants to sign in as another role
+  if (existing && existing.user && ROLE_ROUTES[existing.user.role] && !window.location.search.includes('switch=1')) {
+    // Keep quick switch link available on portals
   }
 
   if (window.APP_CONFIG.USE_MOCK_DATA) {
