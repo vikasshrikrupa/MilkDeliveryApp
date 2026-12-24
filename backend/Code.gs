@@ -54,9 +54,16 @@ function readTable(name) {
   const values = sh.getDataRange().getValues();
   if (values.length < 2) return [];
   const headers = values[0].map(String);
+  const dateTimeCols = ['timestamp', 'delivered_at'];
   return values.slice(1).map((row, idx) => {
     const obj = { _row: idx + 2 };
-    headers.forEach((h, i) => { obj[h] = row[i]; });
+    headers.forEach((h, i) => {
+      let val = row[i];
+      if (val instanceof Date) {
+        val = dateTimeCols.includes(h) ? isoDateTime(val) : isoDate(val);
+      }
+      obj[h] = val;
+    });
     return obj;
   });
 }
@@ -361,12 +368,33 @@ function routeAction(action, body, session) {
       requireRole(session, ['admin']);
       return {
         config: getConfigMap(),
-        zones: readTable('Zones'),
-        products: readTable('Products'),
+        zones: readTable('Zones').map((z) => ({
+          ...z, is_active: z.is_active === true || String(z.is_active).toLowerCase() === 'true'
+        })),
+        products: readTable('Products').map((p) => ({
+          ...p,
+          price: Number(p.price),
+          stock: Number(p.stock),
+          allow_subscription: p.allow_subscription === true || String(p.allow_subscription).toLowerCase() === 'true',
+          is_active: p.is_active === true || String(p.is_active).toLowerCase() === 'true'
+        })),
         users: readTable('Users').map(({ pin_hash, ...rest }) => rest),
-        subscriptions: readTable('Subscriptions'),
-        orders: readTable('Orders'),
-        wallet_txns: readTable('Wallet_Txns')
+        subscriptions: readTable('Subscriptions').map((s) => ({
+          ...s,
+          qty: Number(s.qty),
+          plan_days: Number(s.plan_days),
+          paused_dates: typeof s.paused_dates === 'string' && s.paused_dates ? JSON.parse(s.paused_dates) : []
+        })),
+        orders: readTable('Orders').map((o) => ({
+          ...o,
+          subtotal: Number(o.subtotal),
+          delivery_fee: Number(o.delivery_fee),
+          total: Number(o.total),
+          billed: o.billed === true || String(o.billed).toLowerCase() === 'true'
+        })),
+        wallet_txns: readTable('Wallet_Txns').map((t) => ({
+          ...t, amount: Number(t.amount), balance_after: Number(t.balance_after)
+        }))
       };
     }
 
@@ -388,6 +416,10 @@ function routeAction(action, body, session) {
           if (targetDate < start || targetDate > end) return;
           const paused = sub.paused_dates ? JSON.parse(sub.paused_dates) : [];
           if (paused.includes(targetDate)) return;
+          if (sub.frequency === 'Alternate-Day') {
+            const diffDays = Math.round((new Date(targetDate + 'T00:00:00') - new Date(start + 'T00:00:00')) / 86400000);
+            if (diffDays % 2 !== 0) return;
+          }
 
           const exists = orders.some(
             (o) => String(o.date).slice(0, 10) === targetDate && o.user_id === sub.user_id &&

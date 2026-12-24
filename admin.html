@@ -44,7 +44,9 @@
             <h1 style="margin:0;font-size:22px;font-weight:800;">Morning Dispatch</h1>
             <p class="muted small" style="margin:2px 0 0;">Procurement totals, subscription batching &amp; agent assignment</p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="disp-today-btn" class="btn btn-soft btn-sm">Today</button>
+            <button type="button" id="disp-tomorrow-btn" class="btn btn-outline btn-sm">Tomorrow (Pre-Orders)</button>
             <input type="date" id="dispatch-date" class="input num" style="width:auto;" />
             <button type="button" id="gen-subs-btn" class="btn btn-primary">⚡ Generate Subscription Orders</button>
           </div>
@@ -93,6 +95,30 @@
                 </tr>
               </thead>
               <tbody id="dispatch-orders-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h2 class="section-title">Customer Subscription Plans</h2>
+            <span class="xs muted" id="subs-count-label">0 active</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sub ID</th>
+                  <th>Customer</th>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Frequency</th>
+                  <th>Duration</th>
+                  <th>Cancelled Dates</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dispatch-subs-tbody"></tbody>
             </table>
           </div>
         </div>

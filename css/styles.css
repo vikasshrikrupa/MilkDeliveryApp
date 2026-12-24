@@ -829,3 +829,115 @@ tr:last-child td { border-bottom: none; }
 }
 
 .hidden { display: none !important; }
+
+/* ---------- Subscription Calendar View ---------- */
+.cal-box {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-top: 10px;
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.cal-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.cal-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.cal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.cal-dot.green { background: var(--primary); }
+.cal-dot.red { background: var(--rose); }
+.cal-dot.grey { background: var(--border-strong); }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.cal-dow {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding-bottom: 4px;
+}
+
+.cal-day {
+  min-height: 38px;
+  border-radius: 9px;
+  border: 1.5px solid transparent;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.cal-day.empty {
+  background: transparent;
+  border-color: transparent;
+}
+
+.cal-day.delivery {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: #B9DFC9;
+  cursor: pointer;
+}
+
+.cal-day.cancelled {
+  background: var(--rose-soft);
+  color: var(--rose);
+  border-color: #F2B8B8;
+  text-decoration: line-through;
+  cursor: pointer;
+}
+
+.cal-day.past {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.cal-day.selected {
+  box-shadow: 0 0 0 2.5px var(--text);
+  transform: scale(1.04);
+}
+
+.cal-actions {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}

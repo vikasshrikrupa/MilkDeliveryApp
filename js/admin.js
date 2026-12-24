@@ -20,6 +20,16 @@
     state.date = e.target.value || API.todayISO(0);
     renderDispatch();
   });
+  document.getElementById('disp-today-btn').addEventListener('click', () => {
+    state.date = API.todayISO(0);
+    document.getElementById('dispatch-date').value = state.date;
+    renderDispatch();
+  });
+  document.getElementById('disp-tomorrow-btn').addEventListener('click', () => {
+    state.date = API.todayISO(1);
+    document.getElementById('dispatch-date').value = state.date;
+    renderDispatch();
+  });
 
   // Navigation
   const panels = ['dispatch', 'catalog', 'wallet', 'reports'];
@@ -48,10 +58,14 @@
   }
 
   // ---------- 1. Dispatch ----------
+  function normDateStr(v) {
+    return String(v || '').slice(0, 10);
+  }
+
   function renderDispatch() {
     const d = state.data;
     if (!d) return;
-    const dayOrders = d.orders.filter((o) => o.date === state.date);
+    const dayOrders = d.orders.filter((o) => normDateStr(o.date) === state.date);
     const pending = dayOrders.filter((o) => o.status === 'Pending' || o.status === 'Out for Delivery').length;
     const delivered = dayOrders.filter((o) => o.status === 'Delivered').length;
 
@@ -83,27 +97,64 @@
 
     const tbody = document.getElementById('dispatch-orders-tbody');
     if (!dayOrders.length) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">No orders for ${state.date}. Click "Generate Subscription Orders" above.</td></tr>`;
-      return;
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">No orders for ${state.date}. Try clicking <strong>Tomorrow (Pre-Orders)</strong> or <strong>Generate Subscription Orders</strong>.</td></tr>`;
+    } else {
+      tbody.innerHTML = dayOrders.map((o) => {
+        const cust = d.users.find((u) => u.user_id === o.user_id) || {};
+        const items = JSON.parse(o.items_json || '[]');
+        const agentOpts = `<option value="">Unassigned</option>` + agents
+          .map((a) => `<option value="${a.user_id}" ${a.user_id === o.agent_id ? 'selected' : ''}>${a.name}</option>`)
+          .join('');
+        return `
+          <tr>
+            <td><input type="checkbox" class="ord-chk" value="${o.order_id}" /></td>
+            <td class="num"><strong>${o.order_id}</strong></td>
+            <td>${cust.name || o.user_id}</td>
+            <td>${items.map((i) => `${i.name} × ${i.qty}`).join(', ')}</td>
+            <td><span class="badge badge-slate">${o.order_type}</span></td>
+            <td>
+              <select class="select inline-agent-sel" data-order="${o.order_id}" style="min-height:34px;padding:4px 8px;font-size:13px;">
+                ${agentOpts}
+              </select>
+            </td>
+            <td><span class="badge ${o.status === 'Delivered' ? 'badge-green' : o.status === 'Missed' ? 'badge-rose' : 'badge-amber'}">${o.status}</span></td>
+            <td class="num"><strong>${API.formatCurrency(o.total)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.inline-agent-sel').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          await API.call('assignOrders', { order_ids: [sel.dataset.order], agent_id: sel.value });
+          API.showToast(`Assigned ${sel.dataset.order}`, 'success');
+          loadDashboard();
+        });
+      });
     }
 
-    tbody.innerHTML = dayOrders.map((o) => {
-      const cust = d.users.find((u) => u.user_id === o.user_id) || {};
-      const ag = d.users.find((u) => u.user_id === o.agent_id) || {};
-      const items = JSON.parse(o.items_json || '[]');
-      return `
-        <tr>
-          <td><input type="checkbox" class="ord-chk" value="${o.order_id}" /></td>
-          <td class="num"><strong>${o.order_id}</strong></td>
-          <td>${cust.name || o.user_id}</td>
-          <td>${items.map((i) => `${i.name} × ${i.qty}`).join(', ')}</td>
-          <td><span class="badge badge-slate">${o.order_type}</span></td>
-          <td>${ag.name || 'Unassigned'}</td>
-          <td><span class="badge ${o.status === 'Delivered' ? 'badge-green' : o.status === 'Missed' ? 'badge-rose' : 'badge-amber'}">${o.status}</span></td>
-          <td class="num"><strong>${API.formatCurrency(o.total)}</strong></td>
-        </tr>
-      `;
-    }).join('');
+    // Render Subscriptions table
+    const subs = d.subscriptions || [];
+    document.getElementById('subs-count-label').textContent = `${subs.filter((s) => s.status === 'Active').length} active`;
+    const subsTbody = document.getElementById('dispatch-subs-tbody');
+    subsTbody.innerHTML = subs.length
+      ? subs.map((s) => {
+          const cust = d.users.find((u) => u.user_id === s.user_id) || {};
+          const prod = d.products.find((p) => p.product_id === s.product_id) || {};
+          const paused = Array.isArray(s.paused_dates) ? s.paused_dates : (s.paused_dates ? JSON.parse(s.paused_dates) : []);
+          return `
+            <tr>
+              <td class="num"><strong>${s.sub_id}</strong></td>
+              <td>${cust.name || s.user_id}</td>
+              <td>${prod.name || s.product_id}</td>
+              <td class="num">${s.qty}</td>
+              <td>${s.frequency}</td>
+              <td class="num xs">${normDateStr(s.start_date)} → ${normDateStr(s.end_date)}</td>
+              <td class="num xs">${paused.length ? paused.join(', ') : 'None'}</td>
+              <td><span class="badge ${s.status === 'Active' ? 'badge-green' : 'badge-amber'}">${s.status}</span></td>
+            </tr>
+          `;
+        }).join('')
+      : `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:20px;">No subscriptions yet.</td></tr>`;
   }
 
   document.getElementById('select-all-orders').addEventListener('change', (e) => {

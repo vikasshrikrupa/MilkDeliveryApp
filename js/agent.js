@@ -14,11 +14,22 @@
     agent: session.user,
     orders: [],
     filter: 'active',
+    dateOffset: 0,
     skipTargetOrderId: null
   };
 
   document.getElementById('agent-name').textContent = state.agent.name;
   document.getElementById('agent-date').textContent = `Morning Shift · ${API.todayISO(0)}`;
+
+  document.querySelectorAll('.pill[data-date]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.pill[data-date]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.dateOffset = btn.dataset.date === 'tomorrow' ? 1 : 0;
+      document.getElementById('agent-date').textContent = `Morning Shift · ${API.todayISO(state.dateOffset)}`;
+      loadQueue();
+    });
+  });
 
   document.querySelectorAll('.pill[data-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -51,7 +62,7 @@
 
   async function loadQueue() {
     try {
-      const res = await API.call('getAgentQueue', { agentId: state.agent.user_id, date: API.todayISO(0) });
+      const res = await API.call('getAgentQueue', { agentId: state.agent.user_id, date: API.todayISO(state.dateOffset) });
       state.orders = res.orders || [];
       renderStats();
       renderQueue();
